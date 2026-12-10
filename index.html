@@ -24,12 +24,20 @@
   button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   button:focus-visible, h1:focus-visible { outline: 3px solid #8a4e37; outline-offset: 4px; }
   button:disabled { cursor: default; opacity: .65; }
-  .shell { position: relative; --surface-padding: clamp(20px, 4vw, 48px); --top-padding: 24px; width: min(1220px, calc(100% - 48px)); margin: auto; padding: var(--top-padding) 0 32px; }
+  .shell { display: grid; position: relative; --surface-padding: clamp(16px, 3vh, 30px) clamp(16px, 3vw, 36px); --spread-gap: clamp(32px, 5vw, 68px); --top-padding: 24px; width: min(1220px, calc(100% - 48px)); margin: auto; padding: var(--top-padding) 0 32px; }
   .button.fullscreen { position: absolute; z-index: 1; top: calc(var(--top-padding) + 16px); right: 16px; display: grid; place-items: center; min-height: 44px; min-width: 44px; padding: 0; }
   .surface {
+    grid-area: 1 / 1;
+    min-width: 0;
     position: relative;
     isolation: isolate;
     padding: var(--surface-padding);
+  }
+  /* Both spreads size the same grid cell so the book stays still when a page turns. */
+  .surface[hidden] {
+    display: grid !important;
+    visibility: hidden;
+    pointer-events: none;
   }
   .surface::before, .surface::after {
     position: absolute;
@@ -51,7 +59,7 @@
     background: linear-gradient(90deg, #ddc7aa, #f4e5cd 2%, var(--leaf) 7%, var(--leaf) 94%, #f2e4cd);
     box-shadow: 1px 3px #f1dfc4, 2px 6px var(--leaf-edge), 4px 10px #92614c, 6px 13px #744538, 9px 20px 24px #57362438;
   }
-  .reading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 74px); align-items: center; }
+  .reading { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spread-gap); align-items: center; }
   h1 { margin: 0 0 8px; font-size: clamp(2rem, 4vw, 3.8rem); line-height: 1.06; letter-spacing: -.032em; color: #55372c; }
   .instruction { margin: 0; font-size: clamp(1.04rem, 2vw, 1.3rem); line-height: 1.4; color: #635044; }
   .story { margin: 22px 0; font-size: clamp(1.08rem, 1.7vw, 1.35rem); line-height: 1.5; }
@@ -77,8 +85,7 @@
   .work {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(32px, 5vw, 68px);
-    padding: clamp(16px, 3vh, 30px) clamp(16px, 3vw, 36px);
+    gap: var(--spread-gap);
   }
   .work h1 { font-size: clamp(1.55rem, 3.9vh, 2.65rem); margin-bottom: 10px; }
   .work .activity-title { font-size: clamp(1.08rem, 2.8vh, 1.55rem); margin: 0 0 5px; }
@@ -95,17 +102,21 @@
   .reward-space {
     display: grid;
     place-items: center;
-    min-height: clamp(145px, 27vh, 240px);
+    --kitten-size: clamp(182px, 34vh, 320px);
+    min-height: var(--kitten-size);
   }
   .reward-window {
-    width: min(78%, clamp(145px, 27vh, 240px));
+    width: 100%;
     overflow: hidden;
     pointer-events: none;
   }
-  .reward-kitten { position: relative; width: 100%; aspect-ratio: 1; }
-  .reward-kitten[data-frame="0"] { transform: translateX(76%); }
-  .reward-kitten[data-frame="1"] { transform: translateX(51%); }
-  .reward-kitten[data-frame="2"] { transform: translateX(25%); }
+  .reward-kitten {
+    position: relative;
+    width: min(100%, var(--kitten-size));
+    margin-inline: auto;
+    aspect-ratio: 1;
+    transform: translateX(var(--kitten-offset, 0%));
+  }
   .reward-kitten img {
     position: absolute;
     inset: 0;
@@ -126,13 +137,14 @@
     .questions li + li { margin-top: 0; }
     .card img { max-height: clamp(72px, 15vh, 136px); }
     .reward-space { min-height: 0; }
-    .reward-window { width: 108px; }
+    .reward-window { --kitten-size: 144px; }
     .reward-window[data-playing] {
       position: fixed;
       z-index: 2;
       top: 23vh;
       right: 0;
-      width: min(48vw, 220px);
+      width: min(65vw, 290px);
+      --kitten-size: min(59vw, 264px);
       filter: drop-shadow(0 5px 8px #3b2a2350);
     }
   }
@@ -235,7 +247,16 @@
   const reward = get('reward-window');
   const kitten = get('reward-kitten');
   const kittenFrames = [...kitten.children];
-  const frameDurations = [290, 240, 240, 290];
+  const kittenWalk = [
+    { pose: 0, offset: 95, duration: 310 },
+    { pose: 1, offset: 76, duration: 235 },
+    { pose: 2, offset: 57, duration: 235 },
+    { pose: 1, offset: 38, duration: 235 },
+    { pose: 2, offset: 19, duration: 235 },
+    { pose: 1, offset: 0, duration: 235 },
+    { pose: 3, offset: 0, duration: 310 },
+    { pose: 4, offset: 0, duration: 1600 },
+  ];
   let kittenTimer;
   const fullScreen = get('fullscreen');
   let order = [];
@@ -343,18 +364,19 @@
   });
   board.addEventListener('dragend', () => { dragging = null; });
 
-  function showKittenFrame(index) {
-    kitten.dataset.frame = index;
-    kittenFrames.forEach((frame, position) => { frame.hidden = position !== index; });
+  function showKittenFrame({ pose, offset }) {
+    kitten.dataset.frame = pose;
+    kitten.style.setProperty('--kitten-offset', offset + '%');
+    kittenFrames.forEach((frame, position) => { frame.hidden = position !== pose; });
   }
 
   function playKitten(index = 0) {
-    showKittenFrame(index);
-    if (index < frameDurations.length) {
-      kittenTimer = setTimeout(() => playKitten(index + 1), frameDurations[index]);
-      return;
-    }
-    kittenTimer = setTimeout(() => reward.removeAttribute('data-playing'), 1600);
+    const frame = kittenWalk[index];
+    showKittenFrame(frame);
+    kittenTimer = setTimeout(() => {
+      if (index + 1 < kittenWalk.length) playKitten(index + 1);
+      else reward.removeAttribute('data-playing');
+    }, frame.duration);
   }
 
   check.addEventListener('click', () => {
@@ -366,7 +388,7 @@
       reward.hidden = false;
       reward.setAttribute('data-playing', '');
       const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      playKitten(reducedMotion ? kittenFrames.length - 1 : 0);
+      playKitten(reducedMotion ? kittenWalk.length - 1 : 0);
       message('Верно! Все картинки на своих местах.', true);
       get('retell-title').focus({ preventScroll: true });
     } else {
@@ -382,7 +404,7 @@
     clearTimeout(kittenTimer);
     reward.hidden = true;
     reward.removeAttribute('data-playing');
-    showKittenFrame(kittenFrames.length - 1);
+    showKittenFrame(kittenWalk[kittenWalk.length - 1]);
     order = shuffledOrder();
     selected = null;
     dragging = null;
