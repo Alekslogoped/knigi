@@ -180,6 +180,7 @@
     [data-playing] .reward-parrot { animation: none; }
   }
   .contents {
+    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: center;
     gap: var(--spread-gap);
@@ -187,18 +188,20 @@
   .shell:has(#contents:not([hidden])) .fullscreen { right: auto; left: 16px; }
   .contents-page {
     min-width: 0;
+    grid-column: 1;
     width: min(100%, 430px);
-    margin-inline: auto;
+    justify-self: start;
+    padding-inline-start: clamp(4px, 2vw, 27px);
     padding-block-start: 14px;
   }
-  .contents h1 { margin: 0 0 14px; text-align: center; }
+  .contents h1 { margin: 0 0 14px; text-align: left; }
   .contents h1:focus { outline: none; }
   .contents-lettering {
     display: block;
     width: min(100%, 395px);
     height: auto;
     max-height: 98px;
-    margin-inline: auto;
+    margin-inline: 0;
     object-fit: contain;
   }
   .story-tiles {
@@ -233,7 +236,7 @@
   }
   @media (max-width: 600px) {
     .contents { column-gap: 12px; }
-    .contents-page { padding-block-start: 52px; }
+    .contents-page { padding-block-start: 52px; padding-inline-start: 0; }
     .contents h1 { margin-bottom: 10px; }
     .story-tile { grid-template-columns: clamp(44px, 13vw, 72px) minmax(0, 1fr); gap: 6px; padding-inline: 0; font-size: .88rem; }
     .cover-kesha { max-height: 340px; }
