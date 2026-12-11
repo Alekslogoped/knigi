@@ -187,7 +187,7 @@
   .shell:has(#contents:not([hidden])) .fullscreen { right: auto; left: 16px; }
   .contents-page {
     min-width: 0;
-    width: min(100%, 385px);
+    width: min(100%, 430px);
     margin-inline: auto;
     padding-block-start: 14px;
   }
@@ -195,7 +195,7 @@
   .contents h1:focus { outline: none; }
   .contents-lettering {
     display: block;
-    width: min(100%, 345px);
+    width: min(100%, 395px);
     height: auto;
     max-height: 98px;
     margin-inline: auto;
@@ -208,7 +208,7 @@
   }
   .story-tile {
     display: grid;
-    grid-template-columns: clamp(65px, calc(var(--book-vh, 1vh) * 10.5), 104px) minmax(0, 1fr);
+    grid-template-columns: clamp(74px, calc(var(--book-vh, 1vh) * 12), 118px) minmax(0, 1fr);
     align-items: center;
     gap: clamp(8px, 1.75vw, 22px);
     min-width: 0;
@@ -218,7 +218,7 @@
     color: #55372c;
     background: transparent;
     text-align: left;
-    font-size: clamp(.94rem, 1.8vw, 1.18rem);
+    font-size: clamp(1rem, 1.9vw, 1.25rem);
     font-weight: 700;
   }
   .story-tile img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
@@ -235,7 +235,7 @@
     .contents { column-gap: 12px; }
     .contents-page { padding-block-start: 52px; }
     .contents h1 { margin-bottom: 10px; }
-    .story-tile { grid-template-columns: clamp(40px, 12vw, 65px) minmax(0, 1fr); gap: 6px; padding-inline: 0; font-size: .88rem; }
+    .story-tile { grid-template-columns: clamp(44px, 13vw, 72px) minmax(0, 1fr); gap: 6px; padding-inline: 0; font-size: .88rem; }
     .cover-kesha { max-height: 340px; }
   }
 </style>
