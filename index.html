@@ -37,10 +37,12 @@
   .shell { display: grid; position: relative; --surface-padding: clamp(16px, calc(var(--book-vh, 1vh) * 3), 30px) clamp(16px, 3vw, 36px); --spread-gap: clamp(32px, 5vw, 68px); width: min(var(--fullscreen-book-width, 1220px), calc(100% - 156px)); }
   .intro {
     position: relative;
-    width: min(520px, calc(100vw - 32px), calc((100vh - 44px) * .8));
-    width: min(520px, calc(100vw - 32px), calc((100dvh - 44px) * .8));
+    width: min(520px, calc((100vw - 30px) * .87), calc((100vh - 62px) * .73));
+    width: min(520px, calc((100vw - 30px) * .87), calc((100dvh - 62px) * .73));
     border-radius: 18px 27px 27px 14px;
-    box-shadow: 0 7px #865133, 0 16px 32px #54332160;
+    transform: rotate(-7deg);
+    box-shadow: 2px 4px #c1945e, 3px 8px #865133,
+                8px 14px 16px #5a331a50, 14px 23px 36px #5930123d;
   }
   body:has(.intro:not([hidden])) { padding-block: 16px 22px; }
   .intro img { display: block; width: 100%; height: auto; border-radius: inherit; }
